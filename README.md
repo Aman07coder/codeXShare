@@ -133,6 +133,10 @@ To try it with multiple users, open the same room URL in two different browser w
 
 ## 🚀 Deployment
 
+Vercel: the React frontend runs as a static build, with the Socket.IO WebSocket function at `/api/socket-io/socket.io`. Use Fluid compute and the repository Vercel configuration. No backend URL environment variable is required on the Vercel domain. Clients reconnect, rejoin rooms and restore the current document after a connection interruption.
+
+Room state is temporary, in memory per function instance. A production deployment with reliable multi-instance synchronization needs a shared database or Redis adapter. For the normal standalone Node server, all connected users share the same instance.
+
 The server serves the built frontend, so the whole app deploys as a single Node service on platforms like Render or Railway.
 
 - **Build command:** `npm install && npm run build`

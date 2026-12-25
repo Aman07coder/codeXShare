@@ -5,54 +5,40 @@ import "codemirror/theme/dracula.css";
 import "codemirror/mode/clike/clike";
 import "codemirror/addon/edit/closetag";
 import "codemirror/addon/edit/closebrackets";
-import ACTIONS from "../Actions";
 
-const Editor = ({ socketRef, roomId, onCodeChange }) => {
+const Editor = ({ code, ready, onCodeChange }) => {
   const editorRef = useRef(null);
-  useEffect(() => {
-    async function init() {
-      editorRef.current = Codemirror.fromTextArea(
-        document.getElementById("realtimeEditor"),
-        {
-          mode: "text/x-c++src",
-          theme: "dracula",
-          autoCloseTags: true,
-          autoCloseBrackets: true,
-          lineNumbers: true,
-          lineWrapping: true,
-        }
-      );
+  const textareaRef = useRef(null);
+  const changeRef = useRef(onCodeChange);
+  changeRef.current = onCodeChange;
 
-      editorRef.current.on("change", (instance, changes) => {
-        const { origin } = changes;
-        const code = instance.getValue();
-        onCodeChange(code);
-        if (origin !== "setValue") {
-          socketRef.current.emit(ACTIONS.CODE_CHANGE, {
-            roomId,
-            code,
-          });
-        }
-      });
-    }
-    init();
+  useEffect(() => {
+    const editor = Codemirror.fromTextArea(textareaRef.current, {
+      mode:"text/x-c++src", theme:"dracula", autoCloseTags:true,
+      autoCloseBrackets:true, lineNumbers:true, lineWrapping:true, readOnly:true,
+    });
+    editorRef.current = editor;
+    const change = (instance, event) => {
+      if (event.origin !== "setValue") changeRef.current(instance.getValue());
+    };
+    editor.on("change",change);
+    return () => {
+      editor.off("change",change);
+      editor.toTextArea();
+      editorRef.current = null;
+    };
   }, []);
 
   useEffect(() => {
-    if (socketRef.current) {
-      socketRef.current.on(ACTIONS.CODE_CHANGE, ({ code }) => {
-        if (code !== null) {
-          editorRef.current.setValue(code);
-        }
-      });
+    const editor = editorRef.current;
+    if (editor && editor.getValue() !== code) {
+      const cursor = editor.getCursor();
+      editor.setValue(code);
+      editor.setCursor(cursor);
     }
+  },[code]);
+  useEffect(() => { editorRef.current?.setOption("readOnly",!ready); },[ready]);
 
-    return () => {
-      socketRef.current.off(ACTIONS.CODE_CHANGE);
-    };
-  }, [socketRef.current]);
-
-  return <textarea id="realtimeEditor"></textarea>;
+  return <textarea ref={textareaRef} id="realtimeEditor" aria-label="Collaborative C++ editor" />;
 };
-
 export default Editor;

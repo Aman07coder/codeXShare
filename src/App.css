@@ -166,3 +166,17 @@ footer a:hover {
     
     
 }
+.connectionState { font-size: 12px; line-height:1.4; padding: 10px 8px; border:1px solid #45475c; border-radius:8px; }
+.connectionState.online { color:#70f6ad; }
+.connectionState.offline { color:#ffcf85; }
+.roomCaption { overflow-wrap:anywhere; font-size:11px; color:#b8bbd0; }
+@media (max-width:700px) {
+ .mainWrap { grid-template-columns:1fr; }
+ .aside { padding:12px; }
+ .logoImage { height:40px; padding:0; }
+ .aside .logoNameArea { margin-bottom:10px; }
+ .clientsList { gap:8px; }
+ .CodeMirror { min-height:62vh; font-size:15px; }
+}
+
+button.createNewBtn{background:none;border:0;border-bottom:1px solid #4aed88;padding:0;font:inherit;cursor:pointer}

@@ -1,13 +1,14 @@
 import React, { useState } from "react";
 import { v4 as uuidV4 } from "uuid";
 import toast from "react-hot-toast";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 
 
 const Home = () => {
   const navigate = useNavigate();
+  const [params] = useSearchParams();
 
-  const [roomId, setRoomId] = useState("");
+  const [roomId, setRoomId] = useState(params.get("room") || "");
   const [username, setUsername] = useState("");
   const createNewRoom = (e) => {
     e.preventDefault();
@@ -17,15 +18,15 @@ const Home = () => {
   };
 
   const joinRoom = () => {
-    if (!roomId || !username) {
+    if (!/^[a-zA-Z0-9_-]{3,128}$/.test(roomId.trim()) || !username.trim()) {
       toast.error("Room ID & username are required");
       return;
     }
 
     // Redirect
-    navigate(`/editor/${roomId}`, {
+    navigate(`/editor/${roomId.trim()}`, {
       state: {
-        username,
+        username: username.trim().slice(0,60),
       },
     });
   };
@@ -56,6 +57,7 @@ const Home = () => {
             type="text"
             className="inputBox"
             placeholder="Room ID"
+            maxLength={128}
             onChange={(e) => setRoomId(e.target.value)}
             value={roomId}
             onKeyUp={handleInputEnter}
@@ -64,6 +66,7 @@ const Home = () => {
             type="text"
             className="inputBox"
             placeholder="Your Name"
+            maxLength={60}
             onChange={(e) => setUsername(e.target.value)}
             value={username}
             onKeyUp={handleInputEnter}
@@ -73,9 +76,9 @@ const Home = () => {
           </button>
           <span className="createInfo">
             Don't have an Invite? &nbsp;
-            <a onClick={createNewRoom} href="" className="createNewBtn">
+            <button type="button" onClick={createNewRoom} className="createNewBtn">
               Create New Room
-            </a>
+            </button>
           </span>
         </div>
       </div>
