@@ -1,5 +1,11 @@
 # CodeXShare
 
+**Real-time collaborative code editor** · React · Node.js · Socket.IO
+
+[Live app](https://code-x-share.vercel.app) · [Architecture](#-how-it-works) · [Local setup](#-run-locally) · [Developer](https://github.com/Aman07coder)
+
+---
+
 > **Code. Collaborate. Build.**
 
 A real-time collaborative code editor. Create a room, share the Room ID, and multiple people can edit the same code together, with live presence and join/leave notifications.
